@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#2a1f35" />
+  <title>До встречи ♡</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-top: #3d2e4f;
+      --bg-bottom: #1e1528;
+      --accent: #ff8fab;
+      --accent-dim: rgba(255, 143, 171, .45);
+      --gold: #f0d090;
+      --text: #fdf2f6;
+      --text-soft: rgba(253, 242, 246, .72);
+      --split-line: rgba(255, 255, 255, .12);
+      --font-display: Georgia, "Times New Roman", serif;
+      --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    html, body {
+      min-height: 100dvh;
+      font-family: var(--font-ui);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 65%);
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,.35) 50%, transparent 51%),
+        radial-gradient(1px 1px at 70% 15%, rgba(255,255,255,.28) 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 40% 8%, rgba(255,230,200,.4) 50%, transparent 51%),
+        radial-gradient(1px 1px at 88% 40%, rgba(255,255,255,.2) 50%, transparent 51%),
+        radial-gradient(1px 1px at 25% 55%, rgba(255,255,255,.22) 50%, transparent 51%);
+      opacity: 0.65;
+      z-index: 0;
+    }
+
+    #fx {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--accent-dim);
+      margin-bottom: 10px;
+    }
+
+    .timer-wrap {
+      text-align: center;
+      padding: 14px 16px;
+      background: rgba(0, 0, 0, .22);
+      border-radius: 16px;
+      border: 1px solid var(--split-line);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .timer-label {
+      font-size: 13px;
+      color: var(--text-soft);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .timer-cell {
+      background: rgba(255, 255, 255, .06);
+      border-radius: 12px;
+      padding: 10px 6px;
+      border: 1px solid rgba(255, 255, 255, .07);
+    }
+
+    .timer-cell .value {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 7vw, 28px);
+      font-weight: 600;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+
+    .timer-cell .unit {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-soft);
+      margin-top: 4px;
+    }
+
+    .timer-done {
+      font-family: var(--font-display);
+      font-size: clamp(18px, 4.5vw, 22px);
+      color: var(--accent);
+      padding: 8px 0;
+      display: none;
+    }
+    .timer-wrap.finished .timer-grid,
+    .timer-wrap.finished .timer-label { display: none; }
+    .timer-wrap.finished .timer-done { display: block; }
+
+    .split {
+      flex: 1;
+      display: flex;
+      align-items: stretch;
+      min-height: min(42dvh, 280px);
+      margin: 18px 0 14px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--split-line);
+      background: rgba(0, 0, 0, .15);
+    }
+
+    .half {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px 8px 20px;
+      position: relative;
+    }
+
+    .half--left {
+      background: linear-gradient(180deg, rgba(90, 70, 120, .35) 0%, rgba(40, 30, 55, .5) 100%);
+    }
+    .half--right {
+      background: linear-gradient(180deg, rgba(70, 100, 130, .35) 0%, rgba(30, 40, 55, .5) 100%);
+    }
+
+    .divider {
+      width: 3px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, transparent, var(--split-line) 15%, var(--split-line) 85%, transparent);
+      position: relative;
+    }
+    .divider::before {
+      content: "⋯";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--accent-dim);
+      font-size: 14px;
+      letter-spacing: 2px;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+    }
+
+    .bunny-slot {
+      width: min(48vw, 200px);
+      max-height: min(40dvh, 260px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      animation: breathe 4.5s ease-in-out infinite;
+    }
+    .half--right .bunny-slot {
+      animation-delay: 0.6s;
+    }
+    @keyframes breathe {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.02); }
+    }
+
+    .bunny-pic {
+      width: 100%;
+      height: auto;
+      max-height: min(40dvh, 260px);
+      object-fit: contain;
+      object-position: bottom center;
+      display: block;
+      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .35));
+      -webkit-user-drag: none;
+      user-select: none;
+    }
+
+    .bunny-pic--mirror {
+      transform: scaleX(-1);
+    }
+
+    .caption {
+      position: absolute;
+      bottom: 8px;
+      font-size: 11px;
+      color: var(--text-soft);
+      opacity: 0.85;
+    }
+    .half--left .caption { left: 10px; }
+    .half--right .caption { right: 10px; text-align: right; }
+
+    .panel {
+      background: rgba(0, 0, 0, .25);
+      border-radius: 16px;
+      border: 1px solid var(--split-line);
+      padding: 16px 16px 18px;
+      margin-bottom: 14px;
+      min-height: 120px;
+    }
+
+    .intro {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text-soft);
+      margin-bottom: 12px;
+      display: none;
+    }
+    .intro.visible {
+      display: block;
+      animation: fade-up 0.55s ease;
+    }
+
+    .phrase {
+      font-family: var(--font-display);
+      font-size: clamp(16px, 4.2vw, 19px);
+      line-height: 1.55;
+      color: var(--text);
+      min-height: 3.2em;
+    }
+    .phrase.empty { color: var(--text-soft); font-family: var(--font-ui); font-size: 14px; font-style: italic; }
+    .phrase.pop {
+      animation: pop-in 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pop-in {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .btn {
+      width: 100%;
+      padding: 15px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      background: linear-gradient(135deg, #ff7eb3, #d94a7a);
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(217, 74, 122, .38);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn.effect {
+      animation: btn-wobble 0.5s ease;
+    }
+    @keyframes btn-wobble {
+      0%, 100% { transform: scale(1) rotate(0); }
+      20% { transform: scale(1.03) rotate(-2deg); }
+      40% { transform: scale(0.98) rotate(2deg); }
+      60% { transform: scale(1.02) rotate(-1deg); }
+    }
+
+    .flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 80%, rgba(255, 143, 171, .35), transparent 55%);
+      opacity: 0;
+      z-index: 2;
+      transition: opacity 0.35s ease;
+    }
+    .flash.on { opacity: 1; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bunny-slot { animation: none; }
+      .intro.visible, .phrase.pop { animation: none; }
+      .btn.effect { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <main class="app">
+    <p class="eyebrow">Скоро рядом</p>
+
+    <div class="timer-wrap" id="timerWrap">
+      <p class="timer-label" id="timerLabel">До нашей встречи</p>
+      <div class="timer-grid">
+        <div class="timer-cell"><div class="value" id="tDays">—</div><div class="unit">дней</div></div>
+        <div class="timer-cell"><div class="value" id="tHours">—</div><div class="unit">часов</div></div>
+        <div class="timer-cell"><div class="value" id="tMins">—</div><div class="unit">минут</div></div>
+        <div class="timer-cell"><div class="value" id="tSecs">—</div><div class="unit">секунд</div></div>
+      </div>
+      <p class="timer-done" id="timerDone">Момент настал — ты здесь ♡</p>
+    </div>
+
+    <div class="split" aria-label="Два зайчика по разные стороны экрана">
+      <div class="half half--left">
+        <span class="caption">ты</span>
+        <div class="bunny-slot">
+          <img class="bunny-pic bunny-pic--mirror" src="she.png" alt="" width="512" height="512" decoding="async" />
+        </div>
+      </div>
+      <div class="divider" aria-hidden="true"></div>
+      <div class="half half--right">
+        <span class="caption">я</span>
+        <div class="bunny-slot">
+          <img class="bunny-pic" src="me.PNG" alt="" width="512" height="512" decoding="async" />
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <p class="intro" id="intro">Время ускорить не получится — оно идёт своим чередом. Но ожидание можно согреть: вот несколько слов, которые я держу для тебя.</p>
+      <p class="phrase empty" id="phrase">Нажми кнопку внизу, когда захочется тепла.</p>
+    </div>
+
+    <button type="button" class="btn" id="waitBtn">Ускорить ожидание</button>
+  </main>
+
+  <script>
+    (function () {
+      var TARGET = new Date(2026, 4, 3, 22, 0, 0);
+
+      var PHRASES = [
+        "Ты мой самый яркий лучик света в жизни.",
+        "Твои теплые слова греют меня лучше любой батареи.",
+        "Я соревнуюсь с Дексиком по степени скучания по тебе.",
+        "Лучше тебя в этой жизни нет никого.",
+        "Конкурсы красоты перестали проводить, потому что ты появилась",
+        "Быть с тобой - это лучшее что могло со мнйо произойти",
+        "Я никогда не жалел, и не буду жалеть о том что повстречал тебя",
+        "Я тебя очень сильно люблю, ты на*** не представляешь как сильно"
+      ];
+
+      var timerWrap = document.getElementById('timerWrap');
+      var elDays = document.getElementById('tDays');
+      var elHours = document.getElementById('tHours');
+      var elMins = document.getElementById('tMins');
+      var elSecs = document.getElementById('tSecs');
+      var intro = document.getElementById('intro');
+      var phraseEl = document.getElementById('phrase');
+      var btn = document.getElementById('waitBtn');
+      var flash = document.getElementById('flash');
+      var canvas = document.getElementById('fx');
+      var ctx = canvas.getContext('2d');
+
+      var revealed = false;
+      var lastPhraseIndex = -1;
+
+      function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+      function tickTimer() {
+        var now = Date.now();
+        var diff = TARGET.getTime() - now;
+        if (diff <= 0) {
+          timerWrap.classList.add('finished');
+          return;
+        }
+        var s = Math.floor(diff / 1000);
+        var days = Math.floor(s / 86400);
+        s %= 86400;
+        var hours = Math.floor(s / 3600);
+        s %= 3600;
+        var mins = Math.floor(s / 60);
+        var secs = s % 60;
+        elDays.textContent = String(days);
+        elHours.textContent = pad(hours);
+        elMins.textContent = pad(mins);
+        elSecs.textContent = pad(secs);
+      }
+      tickTimer();
+      setInterval(tickTimer, 1000);
+
+      var particles = [];
+      var w = 0, h = 0, dpr = 1;
+
+      function resizeFx() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resizeFx();
+      window.addEventListener('resize', resizeFx);
+
+      function burst(x, y) {
+        var colors = ['#ff8fab', '#ffd6e0', '#f0d090', '#c4b5fd', '#7dd3fc'];
+        for (var i = 0; i < 36; i++) {
+          var a = (Math.PI * 2 * i) / 36 + Math.random() * 0.3;
+          var sp = 3 + Math.random() * 5;
+          particles.push({
+            x: x, y: y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - 2,
+            g: 0.12,
+            life: 1,
+            decay: 0.015 + Math.random() * 0.01,
+            size: 3 + Math.random() * 4,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      }
+
+      function loopFx() {
+        ctx.clearRect(0, 0, w, h);
+        particles = particles.filter(function (p) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.g;
+          p.life -= p.decay;
+          if (p.life > 0) {
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+            ctx.fill();
+            return true;
+          }
+          return false;
+        });
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(loopFx);
+      }
+      loopFx();
+
+      function randomPhrase() {
+        var idx;
+        if (PHRASES.length <= 1) idx = 0;
+        else {
+          do { idx = Math.floor(Math.random() * PHRASES.length); } while (idx === lastPhraseIndex);
+        }
+        lastPhraseIndex = idx;
+        return PHRASES[idx];
+      }
+
+      btn.addEventListener('click', function () {
+        var rect = btn.getBoundingClientRect();
+        var cx = rect.left + rect.width / 2;
+        var cy = rect.top + rect.height / 2;
+        btn.classList.remove('effect');
+        void btn.offsetWidth;
+        btn.classList.add('effect');
+        burst(cx, cy);
+        flash.classList.add('on');
+        setTimeout(function () { flash.classList.remove('on'); }, 220);
+
+        if (!revealed) {
+          revealed = true;
+          intro.classList.add('visible');
+          phraseEl.classList.remove('empty');
+          phraseEl.textContent = randomPhrase();
+          phraseEl.classList.remove('pop');
+          void phraseEl.offsetWidth;
+          phraseEl.classList.add('pop');
+          btn.textContent = 'Ещё тёплое слово';
+          return;
+        }
+
+        phraseEl.classList.remove('pop');
+        void phraseEl.offsetWidth;
+        phraseEl.textContent = randomPhrase();
+        phraseEl.classList.add('pop');
+      });
+    })();
+  </script>
+</body>
+</html>
